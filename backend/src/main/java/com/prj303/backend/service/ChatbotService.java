@@ -119,6 +119,7 @@ public class ChatbotService {
                 } catch (RestClientResponseException e) {
 
                         System.err.println("Gemini API returned status: " + e.getStatusCode());
+                        System.err.println("Gemini API error details: " + e.getResponseBodyAsString());
 
                         if (e.getStatusCode().value() == 401
                                         || e.getStatusCode().value() == 403) {

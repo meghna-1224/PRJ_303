@@ -1,10 +1,10 @@
 
-# Load project environment variables from backend/.env
+# Load environment variables from backend/.env
 
 $envFile = Join-Path $PSScriptRoot ".env"
 
 if (!(Test-Path $envFile)) {
-    Write-Host "backend/.env file not found!" -ForegroundColor Red
+    Write-Host "ERROR: backend/.env file not found!" -ForegroundColor Red
     exit 1
 }
 
@@ -15,14 +15,25 @@ Get-Content $envFile | ForEach-Object {
         $parts = $line -split "=", 2
 
         if ($parts.Count -eq 2) {
+            $name = $parts[0].Trim()
+            $value = $parts[1].Trim().Trim('"').Trim("'")
+
             [Environment]::SetEnvironmentVariable(
-                $parts[0].Trim(),
-                $parts[1].Trim(),
+                $name,
+                $value,
                 "Process"
             )
         }
     }
 }
+
+# Verify required SMTP variable
+if ([string]::IsNullOrWhiteSpace($env:BREVO_SMTP_HOST)) {
+    Write-Host "ERROR: BREVO_SMTP_HOST was not loaded!" -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "Environment variables loaded successfully." -ForegroundColor Green
 
 # Start Spring Boot
 Set-Location $PSScriptRoot
